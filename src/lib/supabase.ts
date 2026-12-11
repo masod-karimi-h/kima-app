@@ -44,6 +44,8 @@ export function fehlertext(e: unknown): string {
   if (m.includes('pausen_eine_offene')) return 'Es läuft bereits eine Pause.'
   if (m.includes('kontrollen_eine_aktive')) return 'Es läuft bereits eine Kontrolle.'
   if (m.includes('Invalid login credentials')) return 'E-Mail oder Passwort falsch.'
+  if (m.includes('keinem aktiven Mitarbeiter') || m.includes('Database error saving new user')) return 'Diese E-Mail ist nicht freigeschaltet. Bitte die Leitung, Sie in KIMA anzulegen.'
+  if (m.includes('already registered')) return 'Für diese E-Mail gibt es schon einen Zugang. Bitte anmelden.'
   if (m.includes('Failed to fetch')) return 'Keine Verbindung. Bitte Internet prüfen.'
   return m
 }

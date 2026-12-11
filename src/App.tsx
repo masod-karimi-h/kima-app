@@ -9,6 +9,8 @@ import { Maengel } from './pages/Maengel'
 import { Stoerungen } from './pages/Stoerungen'
 import { BerichtAnsicht, Berichte } from './pages/Berichte'
 import { Mehr, Team, Zeiten } from './pages/Team'
+import { Verwaltung } from './pages/Verwaltung'
+import { BestellungDetail, Bestellungen } from './pages/Bestellungen'
 
 export default function App() {
   const { session, profil, laedt, istLeitung } = useAuth()
@@ -25,6 +27,9 @@ export default function App() {
         <Route path="berichte/:id" element={<BerichtAnsicht />} />
         <Route path="zeiten" element={<Zeiten />} />
         <Route path="team" element={istLeitung ? <Team /> : <Navigate to="/" />} />
+        <Route path="bestellungen" element={<Bestellungen />} />
+        <Route path="bestellungen/:id" element={<BestellungDetail />} />
+        <Route path="verwaltung" element={istLeitung ? <Verwaltung /> : <Navigate to="/" />} />
         <Route path="mehr" element={<Mehr />} />
         <Route path="passwort" element={<PasswortNeu />} />
         <Route path="*" element={<Navigate to="/" />} />

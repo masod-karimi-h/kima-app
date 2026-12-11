@@ -16,13 +16,15 @@ export function Layout() {
     ...(istLeitung ? [{ to: '/team', label: 'Team', icon: Icon.users }] : []),
     { to: '/maengel', label: 'Mängel', icon: Icon.alert },
     { to: '/stoerungen', label: 'Störungen', icon: Icon.wrench },
+    { to: '/bestellungen', label: 'Bestellungen', icon: Icon.cart },
     { to: '/berichte', label: 'Berichte', icon: Icon.file },
     { to: '/zeiten', label: 'Zeiten', icon: Icon.clock },
+    ...(istLeitung ? [{ to: '/verwaltung', label: 'Verwaltung', icon: Icon.gear }] : []),
     { to: '/mehr', label: 'Mehr', icon: Icon.more }
   ]
   const mobil = istLeitung
-    ? alle.filter((n) => ['/', '/team', '/maengel', '/berichte', '/mehr'].includes(n.to))
-    : alle.filter((n) => ['/', '/maengel', '/stoerungen', '/zeiten', '/mehr'].includes(n.to))
+    ? alle.filter((n) => ['/', '/team', '/maengel', '/bestellungen', '/mehr'].includes(n.to))
+    : alle.filter((n) => ['/', '/maengel', '/bestellungen', '/zeiten', '/mehr'].includes(n.to))
 
   return (
     <div className="app">
@@ -49,7 +51,7 @@ export function Layout() {
       </main>
       <nav className="bottomnav">
         {mobil.map((n) => (
-          <NavLink key={n.to} to={n.to} end={n.end}><n.icon />{n.label}</NavLink>
+          <NavLink key={n.to} to={n.to} end={n.end}><n.icon />{n.label === 'Bestellungen' ? 'Bestellen' : n.label}</NavLink>
         ))}
       </nav>
       <button className="sos" onClick={() => setSos(true)} aria-label="Notfall melden">SOS</button>

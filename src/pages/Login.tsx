@@ -8,7 +8,7 @@ export function Login() {
   const [pw, setPw] = useState('')
   const [fehler, setFehler] = useState<string | null>(null)
   const [laedt, setLaedt] = useState(false)
-  const [modus, setModus] = useState<'login' | 'reset'>('login')
+  const [modus, setModus] = useState<'login' | 'reset' | 'aktivieren'>('login')
   const [info, setInfo] = useState<string | null>(null)
 
   async function submit(e: React.FormEvent) {
@@ -18,6 +18,11 @@ export function Login() {
       if (modus === 'login') {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: pw })
         if (error) throw error
+      } else if (modus === 'aktivieren') {
+        if (pw.length < 8) throw new Error('Das Passwort muss mindestens 8 Zeichen haben.')
+        const { data, error } = await supabase.auth.signUp({ email: email.trim(), password: pw, options: { emailRedirectTo: location.origin } })
+        if (error) throw error
+        if (!data.session) setInfo('Fast fertig: Bitte bestätigen Sie den Link in der E-Mail, die wir Ihnen gerade gesendet haben.')
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${location.origin}/passwort` })
         if (error) throw error
@@ -52,18 +57,26 @@ export function Login() {
               <label htmlFor="email">E-Mail</label>
               <input id="email" className="input" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
-            {modus === 'login' && (
+            {modus !== 'reset' && (
               <div className="field">
                 <label htmlFor="pw">Passwort</label>
-                <input id="pw" className="input" type="password" autoComplete="current-password" required value={pw} onChange={(e) => setPw(e.target.value)} />
+                <input id="pw" className="input" type="password" autoComplete={modus === 'aktivieren' ? 'new-password' : 'current-password'} required value={pw} onChange={(e) => setPw(e.target.value)} />
               </div>
             )}
             {fehler && <p className="small" style={{ color: 'var(--bad)', marginBottom: 12 }}>{fehler}</p>}
             {info && <p className="small" style={{ color: 'var(--ok)', marginBottom: 12 }}>{info}</p>}
-            <button className="btn block lg" disabled={laedt}>{laedt ? 'Bitte warten…' : modus === 'login' ? 'Anmelden' : 'Link senden'}</button>
-            <button type="button" className="btn ghost block" style={{ marginTop: 8 }} onClick={() => { setModus(modus === 'login' ? 'reset' : 'login'); setFehler(null); setInfo(null) }}>
-              {modus === 'login' ? 'Passwort vergessen?' : 'Zurück zur Anmeldung'}
-            </button>
+            <button className="btn block lg" disabled={laedt}>{laedt ? 'Bitte warten…' : modus === 'login' ? 'Anmelden' : modus === 'aktivieren' ? 'Zugang aktivieren' : 'Link senden'}</button>
+            {modus === 'aktivieren' && <p className="small muted" style={{ marginTop: 10 }}>Nur für Mitarbeiter, die von ihrer Leitung in KIMA angelegt wurden. Wählen Sie Ihr eigenes Passwort (mind. 8 Zeichen).</p>}
+            <div className="row between" style={{ marginTop: 8 }}>
+              {modus === 'login' ? (
+                <>
+                  <button type="button" className="btn ghost" onClick={() => { setModus('aktivieren'); setFehler(null); setInfo(null) }}>Zugang aktivieren</button>
+                  <button type="button" className="btn ghost" onClick={() => { setModus('reset'); setFehler(null); setInfo(null) }}>Passwort vergessen?</button>
+                </>
+              ) : (
+                <button type="button" className="btn ghost block" onClick={() => { setModus('login'); setFehler(null); setInfo(null) }}>Zurück zur Anmeldung</button>
+              )}
+            </div>
           </form>
         )}
       </div>

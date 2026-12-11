@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { useGebaeude, useTeam, useZeiten, useKontrollenHistorie, type ZeitZeile } from '../lib/queries'
 import { useAuth } from '../lib/auth'
@@ -137,7 +138,7 @@ export function Zeiten() {
 }
 
 export function Mehr() {
-  const { profil, firma, abmelden } = useAuth()
+  const { profil, firma, abmelden, istLeitung } = useAuth()
   return (
     <>
       <PageHead title="Mehr" />
@@ -150,15 +151,18 @@ export function Mehr() {
         </div>
       </div>
       <div className="list" style={{ marginTop: 12 }}>
-        <a href="/stoerungen" className="item"><Icon.wrench /><span className="grow">Störungen</span></a>
-        <a href="/berichte" className="item"><Icon.file /><span className="grow">Berichte</span></a>
-        <a href="/zeiten" className="item"><Icon.clock /><span className="grow">Meine Arbeitszeiten</span></a>
-        <a href="/passwort" className="item"><Icon.check /><span className="grow">Passwort ändern</span></a>
+        {istLeitung && <Link to="/verwaltung" className="item"><Icon.gear /><span className="grow">Verwaltung (Mitarbeiter, Objekte, Kontrollpunkte, Artikel)</span></Link>}
+        {istLeitung && <Link to="/team" className="item"><Icon.users /><span className="grow">Team &amp; Arbeitszeiten</span></Link>}
+        <Link to="/bestellungen" className="item"><Icon.cart /><span className="grow">Bestellungen</span></Link>
+        <Link to="/stoerungen" className="item"><Icon.wrench /><span className="grow">Störungen</span></Link>
+        <Link to="/berichte" className="item"><Icon.file /><span className="grow">Berichte</span></Link>
+        <Link to="/zeiten" className="item"><Icon.clock /><span className="grow">Meine Arbeitszeiten</span></Link>
+        <Link to="/passwort" className="item"><Icon.check /><span className="grow">Passwort ändern</span></Link>
         <button className="item" style={{ width: '100%', border: 0, background: 'none', textAlign: 'left', cursor: 'pointer', color: 'var(--bad)' }} onClick={abmelden}>
           <Icon.logout /><span className="grow">Abmelden</span>
         </button>
       </div>
-      <p className="small muted" style={{ textAlign: 'center', marginTop: 20 }}>KIMA · Testversion 0.1 · KARIMORA Technologies</p>
+      <p className="small muted" style={{ textAlign: 'center', marginTop: 20 }}>KIMA · Testversion 0.2 · KARIMORA Technologies</p>
     </>
   )
 }
